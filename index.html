@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ប្រព័ន្ធចុះឈ្មោះសិក្ខាកាមខ្នាតតូច</title>
+    
+    <!-- Google Fonts: Kantumruy Pro for Modern Khmer Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS for Styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js for Analytics Dashboard -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Supabase JS SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- Custom Tailwind Configuration for Khmer Style & Brand Colors -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        // Set Kantumruy Pro as the default font
+                        sans: ['"Kantumruy Pro"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f4ff',
+                            100: '#e0e8ff',
+                            500: '#2563eb',
+                            600: '#032ea1', // Royal Blue (Cambodian Flag Inspired)
+                            700: '#022070',
+                        },
+                        accent: {
+                            500: '#fcd116', // Gold/Yellow (Cambodian Flag Inspired)
+                            600: '#eab308',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        /* Improve line height for Khmer text */
+        body { line-height: 1.6; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans antialiased selection:bg-brand-100 selection:text-brand-700">
+
+    <!-- Main Layout: Split Screen -->
+    <div class="min-h-screen flex flex-col lg:flex-row">
+
+        <!-- LEFT SIDE: Registration Form -->
+        <div class="w-full lg:w-1/2 bg-white shadow-2xl z-10 flex flex-col h-auto lg:h-screen overflow-y-auto border-t-4 lg:border-t-0 lg:border-l-4 border-brand-600">
+            <div class="p-8 lg:p-12 max-w-2xl mx-auto w-full">
+                
+                <!-- Header -->
+                <div class="mb-8">
+                    <div class="inline-block px-3 py-1 mb-4 text-xs font-semibold tracking-wider text-brand-700 uppercase bg-brand-100 rounded-full">
+                        ជំនាន់ទី ១
+                    </div>
+                    <h1 class="text-3xl lg:text-4xl font-bold text-gray-900 mb-3 leading-tight">ការចុះឈ្មោះសិក្ខាកាម</h1>
+                    <p class="text-gray-500 text-sm lg:text-base">សូមស្វាគមន៍មកកាន់វគ្គសិក្សារបស់យើង។ សូមបំពេញទម្រង់ខាងក្រោមដើម្បីចុះឈ្មោះ និងធ្វើបច្ចុប្បន្នភាពផ្ទាំងទិន្នន័យដោយស្វ័យប្រវត្តិ។</p>
+                </div>
+
+                <!-- Form -->
+                <form id="registrationForm" class="space-y-6">
+                    
+                    <!-- Full Name -->
+                    <div>
+                        <label for="fullName" class="block text-sm font-medium text-gray-700 mb-2">ឈ្មោះពេញ</label>
+                        <input type="text" id="fullName" name="fullName" required placeholder="ឧទាហរណ៍៖ សុខ សាន្ត"
+                            class="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all">
+                    </div>
+
+                    <!-- Phone Number -->
+                    <div>
+                        <label for="phone" class="block text-sm font-medium text-gray-700 mb-2">លេខទូរស័ព្ទ</label>
+                        <input type="tel" id="phone" name="phone" required placeholder="០១២ ៣៤៥ ៦៧៨"
+                            class="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all">
+                    </div>
+
+                    <!-- Computer Skill Level -->
+                    <div>
+                        <label for="computerSkill" class="block text-sm font-medium text-gray-700 mb-2">កម្រិតជំនាញកុំព្យូទ័រ</label>
+                        <select id="computerSkill" name="computerSkill" required
+                            class="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all appearance-none">
+                            <option value="" disabled selected>សូមជ្រើសរើសកម្រិតជំនាញរបស់អ្នក...</option>
+                            <option value="ទាប">ទាប (Low)</option>
+                            <option value="មធ្យម">មធ្យម (Medium)</option>
+                            <option value="ខ្ពស់">ខ្ពស់ (High)</option>
+                        </select>
+                    </div>
+
+                    <!-- General AI Knowledge Level -->
+                    <div>
+                        <label for="aiKnowledge" class="block text-sm font-medium text-gray-700 mb-2">កម្រិតចំណេះដឹង AI ទូទៅ</label>
+                        <select id="aiKnowledge" name="aiKnowledge" required
+                            class="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all appearance-none">
+                            <option value="" disabled selected>សូមជ្រើសរើសបទពិសោធន៍ AI របស់អ្នក...</option>
+                            <option value="មិនធ្លាប់ប្រើ">មិនធ្លាប់ប្រើ (Never used)</option>
+                            <option value="អ្នកប្រើប្រាស់ធម្មតា">អ្នកប្រើប្រាស់ធម្មតា (Casual user)</option>
+                            <option value="អ្នកប្រើប្រាស់កម្រិតខ្ពស់">អ្នកប្រើប្រាស់កម្រិតខ្ពស់ (Power user)</option>
+                        </select>
+                    </div>
+
+                    <!-- Technology Checklist -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-3">បញ្ជីបច្ចេកវិទ្យា (សូមជ្រើសរើសអ្វីដែលអ្នកចេះ)</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <!-- Checkbox Items -->
+                            <label class="flex items-center p-3 border border-gray-200 rounded-xl hover:bg-gray-50 cursor-pointer transition-colors">
+                                <input type="checkbox" name="tech" value="ChatGPT" class="w-5 h-5 text-brand-600 border-gray-300 rounded focus:ring-brand-500">
+                                <span class="ml-3 text-sm text-gray-700 font-sans">ChatGPT</span>
+                            </label>
+                            <label class="flex items-center p-3 border border-gray-200 rounded-xl hover:bg-gray-50 cursor-pointer transition-colors">
+                                <input type="checkbox" name="tech" value="Gemini" class="w-5 h-5 text-brand-600 border-gray-300 rounded focus:ring-brand-500">
+                                <span class="ml-3 text-sm text-gray-700 font-sans">Gemini</span>
+                            </label>
+                            <label class="flex items-center p-3 border border-gray-200 rounded-xl hover:bg-gray-50 cursor-pointer transition-colors">
+                                <input type="checkbox" name="tech" value="Claude" class="w-5 h-5 text-brand-600 border-gray-300 rounded focus:ring-brand-500">
+                                <span class="ml-3 text-sm text-gray-700 font-sans">Claude</span>
+                            </label>
+                            <label class="flex items-center p-3 border border-gray-200 rounded-xl hover:bg-gray-50 cursor-pointer transition-colors">
+                                <input type="checkbox" name="tech" value="GitHub" class="w-5 h-5 text-brand-600 border-gray-300 rounded focus:ring-brand-500">
+                                <span class="ml-3 text-sm text-gray-700 font-sans">GitHub</span>
+                            </label>
+                            <label class="flex items-center p-3 border border-gray-200 rounded-xl hover:bg-gray-50 cursor-pointer transition-colors">
+                                <input type="checkbox" name="tech" value="Vercel" class="w-5 h-5 text-brand-600 border-gray-300 rounded focus:ring-brand-500">
+                                <span class="ml-3 text-sm text-gray-700 font-sans">Vercel</span>
+                            </label>
+                            <label class="flex items-center p-3 border border-gray-200 rounded-xl hover:bg-gray-50 cursor-pointer transition-colors">
+                                <input type="checkbox" name="tech" value="Cursor AI" class="w-5 h-5 text-brand-600 border-gray-300 rounded focus:ring-brand-500">
+                                <span class="ml-3 text-sm text-gray-700 font-sans">Cursor AI</span>
+                            </label>
+                            <label class="flex items-center p-3 border border-gray-200 rounded-xl hover:bg-gray-50 cursor-pointer transition-colors">
+                                <input type="checkbox" name="tech" value="Supabase" class="w-5 h-5 text-brand-600 border-gray-300 rounded focus:ring-brand-500">
+                                <span class="ml-3 text-sm text-gray-700 font-sans">Supabase</span>
+                            </label>
+                            <label class="flex items-center p-3 border border-gray-200 rounded-xl hover:bg-gray-50 cursor-pointer transition-colors">
+                                <input type="checkbox" name="tech" value="HTML/CSS/JS Basics" class="w-5 h-5 text-brand-600 border-gray-300 rounded focus:ring-brand-500">
+                                <span class="ml-3 text-sm text-gray-700 font-sans">HTML/CSS/JS Basics</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" id="submitBtn" 
+                        class="w-full flex justify-center py-3.5 px-4 border border-transparent rounded-xl shadow-md text-base font-bold text-white bg-brand-600 hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-500 transition-colors">
+                        បញ្ជូនការចុះឈ្មោះ
+                    </button>
+
+                    <!-- Status Message Container -->
+                    <div id="statusMessage" class="hidden p-4 rounded-xl text-sm font-medium text-center transition-all"></div>
+                </form>
+            </div>
+        </div>
+
+        <!-- RIGHT SIDE: Real-time Analytics Dashboard -->
+        <div class="w-full lg:w-1/2 bg-gray-100 p-8 lg:p-12 h-auto lg:h-screen overflow-y-auto flex flex-col relative">
+            
+            <!-- Decorative Background Element -->
+            <div class="absolute top-0 right-0 w-64 h-64 bg-brand-100 rounded-full mix-blend-multiply filter blur-3xl opacity-50 -z-10"></div>
+            <div class="absolute bottom-0 left-0 w-64 h-64 bg-accent-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 -z-10"></div>
+
+            <div class="mb-8 flex justify-between items-end z-10">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-900">ស្ថិតិទិន្នន័យជាក់ស្តែង</h2>
+                    <p class="text-gray-500 text-sm mt-1">ទិន្នន័យផ្ទាល់ទាញយកពី Supabase</p>
+                </div>
+                <!-- Manual Refresh Button -->
+                <button onclick="fetchDashboardData()" class="text-brand-600 hover:text-brand-800 text-sm font-medium flex items-center gap-1 transition-colors bg-white px-3 py-1.5 rounded-lg shadow-sm border border-gray-200">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    ធ្វើបច្ចុប្បន្នភាព
+                </button>
+            </div>
+
+            <div class="flex-1 flex flex-col gap-8 z-10">
+                
+                <!-- Chart 1: Technology Checklist (Bar Chart) -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex-1 min-h-[300px] flex flex-col">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4 border-l-4 border-brand-600 pl-3">ប្រជាប្រិយភាពបច្ចេកវិទ្យា</h3>
+                    <div class="relative flex-1 w-full h-full">
+                        <canvas id="techChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Chart 2: AI Knowledge Distribution (Doughnut Chart) -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex-1 min-h-[300px] flex flex-col">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4 border-l-4 border-accent-500 pl-3">របាយចំណេះដឹង AI</h3>
+                    <div class="relative flex-1 w-full h-full flex justify-center">
+                        <canvas id="aiChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        /**
+         * ------------------------------------------------------------------------
+         * 1. SUPABASE CONFIGURATION
+         * ------------------------------------------------------------------------
+         * ការណែនាំសម្រាប់សិស្ស៖
+         * 1. បង្កើតគម្រោង Supabase នៅ https://supabase.com
+         * 2. ចូលទៅកាន់ Project Settings -> API ដើម្បីចម្លង URL និង Anon Key របស់អ្នក។
+         * 3. ជំនួសកន្លែងទំនេរខាងក្រោមជាមួយ URL និង Key នោះ។
+         * 4. បង្កើត Table ឈ្មោះ 'trainees' ដែលមាន Columns ដូចខាងក្រោម៖
+         *    - id (uuid, primary key)
+         *    - created_at (timestamp)
+         *    - full_name (text)
+         *    - phone_number (text)
+         *    - computer_skill (text)
+         *    - ai_knowledge (text)
+         *    - tech_checklist (text array ឬ jsonb)
+         */
+        
+        const SUPABASE_URL = "YOUR_SUPABASE_URL";
+        const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+        
+        // Initialize Supabase Client
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        /**
+         * ------------------------------------------------------------------------
+         * 2. CHART.JS INITIALIZATION
+         * ------------------------------------------------------------------------
+         */
+        // Set default font for Chart.js to Kantumruy Pro
+        Chart.defaults.font.family = '"Kantumruy Pro", sans-serif';
+        Chart.defaults.font.size = 13;
+
+        let techChartInstance = null;
+        let aiChartInstance = null;
+
+        const techLabels = ['ChatGPT', 'Gemini', 'Claude', 'GitHub', 'Vercel', 'Cursor AI', 'Supabase', 'HTML/CSS/JS Basics'];
+        const aiLabels = ['មិនធ្លាប់ប្រើ', 'អ្នកប្រើប្រាស់ធម្មតា', 'អ្នកប្រើប្រាស់កម្រិតខ្ពស់'];
+
+        function initCharts() {
+            // Initialize Tech Bar Chart
+            const ctxTech = document.getElementById('techChart').getContext('2d');
+            techChartInstance = new Chart(ctxTech, {
+                type: 'bar',
+                data: {
+                    labels: techLabels,
+                    datasets: [{
+                        label: 'ចំនួនសិក្ខាកាម',
+                        data: Array(techLabels.length).fill(0),
+                        backgroundColor: '#032ea1', // Brand 600 (Royal Blue)
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, ticks: { stepSize: 1 } }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            // Initialize AI Doughnut Chart
+            const ctxAi = document.getElementById('aiChart').getContext('2d');
+            aiChartInstance = new Chart(ctxAi, {
+                type: 'doughnut',
+                data: {
+                    labels: aiLabels,
+                    datasets: [{
+                        data: [0, 0, 0],
+                        backgroundColor: [
+                            '#94a3b8', // Slate 400 (មិនធ្លាប់ប្រើ)
+                            '#fcd116', // Gold (អ្នកប្រើប្រាស់ធម្មតា)
+                            '#032ea1'  // Royal Blue (អ្នកប្រើប្រាស់កម្រិតខ្ពស់)
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#ffffff',
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    },
+                    cutout: '65%'
+                }
+            });
+        }
+
+        /**
+         * ------------------------------------------------------------------------
+         * 3. FETCH DATA & UPDATE DASHBOARD
+         * ------------------------------------------------------------------------
+         */
+        async function fetchDashboardData() {
+            // បើមិនទាន់ដាក់ Supabase Key ទេ មិនបាច់ទាញទិន្នន័យឡើយ
+            if (SUPABASE_URL === "YOUR_SUPABASE_URL") return;
+
+            try {
+                // ទាញយកទិន្នន័យទាំងអស់ពី Table 'trainees'
+                const { data, error } = await supabaseClient
+                    .from('trainees')
+                    .select('*');
+
+                if (error) throw error;
+
+                // រៀបចំតារាងរាប់ចំនួន
+                const techCounts = Object.fromEntries(techLabels.map(tech => [tech, 0]));
+                const aiCounts = Object.fromEntries(aiLabels.map(ai => [ai, 0]));
+
+                // គណនាទិន្នន័យ
+                if (data && data.length > 0) {
+                    data.forEach(row => {
+                        // រាប់ចំណេះដឹង AI
+                        if (aiCounts[row.ai_knowledge] !== undefined) {
+                            aiCounts[row.ai_knowledge]++;
+                        }
+
+                        // រាប់បច្ចេកវិទ្យា
+                        if (row.tech_checklist && Array.isArray(row.tech_checklist)) {
+                            row.tech_checklist.forEach(tech => {
+                                if (techCounts[tech] !== undefined) {
+                                    techCounts[tech]++;
+                                }
+                            });
+                        }
+                    });
+                }
+
+                // ធ្វើបច្ចុប្បន្នភាព Tech Chart
+                techChartInstance.data.datasets[0].data = techLabels.map(label => techCounts[label]);
+                techChartInstance.update();
+
+                // ធ្វើបច្ចុប្បន្នភាព AI Chart
+                aiChartInstance.data.datasets[0].data = aiLabels.map(label => aiCounts[label]);
+                aiChartInstance.update();
+
+            } catch (err) {
+                console.error('បញ្ហាក្នុងការទាញយកទិន្នន័យ៖', err.message);
+            }
+        }
+
+        /**
+         * ------------------------------------------------------------------------
+         * 4. FORM SUBMISSION LOGIC
+         * ------------------------------------------------------------------------
+         */
+        document.getElementById('registrationForm').addEventListener('submit', async (e) => {
+            // ការពារកុំឱ្យ Page ដំណើរការឡើងវិញ (Reload)
+            e.preventDefault();
+
+            const form = e.target;
+            const submitBtn = document.getElementById('submitBtn');
+            const statusMsg = document.getElementById('statusMessage');
+
+            // ពិនិត្យមើលថាតើបានកំណត់ Supabase ហើយឬនៅ
+            if (SUPABASE_URL === "YOUR_SUPABASE_URL") {
+                showStatus('សូមកំណត់ Supabase URL និង Key របស់អ្នកនៅក្នុងកូដជាមុនសិន។', 'error');
+                return;
+            }
+
+            // ប្តូរស្ថានភាពប៊ូតុងទៅជាកំពុងដំណើរការ
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `
+                <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white inline-block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                កំពុងបញ្ជូន...
+            `;
+            statusMsg.classList.add('hidden');
+
+            // ប្រមូលទិន្នន័យពី Form
+            const formData = new FormData(form);
+            const fullName = formData.get('fullName');
+            const phone = formData.get('phone');
+            const computerSkill = formData.get('computerSkill');
+            const aiKnowledge = formData.get('aiKnowledge');
+            const techChecklist = formData.getAll('tech');
+
+            try {
+                // បញ្ចូលទិន្នន័យទៅក្នុង Supabase
+                const { error } = await supabaseClient
+                    .from('trainees')
+                    .insert([
+                        {
+                            full_name: fullName,
+                            phone_number: phone,
+                            computer_skill: computerSkill,
+                            ai_knowledge: aiKnowledge,
+                            tech_checklist: techChecklist
+                        }
+                    ]);
+
+                if (error) throw error;
+
+                // បង្ហាញសារជោគជ័យ
+                showStatus('ការចុះឈ្មោះទទួលបានជោគជ័យ! សូមស្វាគមន៍។', 'success');
+                form.reset(); // សម្អាតទម្រង់
+                
+                // ធ្វើបច្ចុប្បន្នភាពផ្ទាំងទិន្នន័យ
+                fetchDashboardData();
+
+            } catch (err) {
+                // បង្ហាញសារកំហុស
+                showStatus(`បញ្ហា៖ ${err.message}`, 'error');
+            } finally {
+                // ស្តារស្ថានភាពប៊ូតុងដើម
+                submitBtn.disabled = false;
+                submitBtn.innerText = 'បញ្ជូនការចុះឈ្មោះ';
+            }
+        });
+
+        // អនុគមន៍សម្រាប់បង្ហាញសារ
+        function showStatus(message, type) {
+            const statusMsg = document.getElementById('statusMessage');
+            statusMsg.textContent = message;
+            statusMsg.classList.remove('hidden', 'bg-green-100', 'text-green-800', 'bg-red-100', 'text-red-800');
+            
+            if (type === 'success') {
+                statusMsg.classList.add('bg-green-100', 'text-green-800');
+            } else {
+                statusMsg.classList.add('bg-red-100', 'text-red-800');
+            }
+        }
+
+        /**
+         * ------------------------------------------------------------------------
+         * 5. INITIALIZE APP ON LOAD
+         * ------------------------------------------------------------------------
+         */
+        window.addEventListener('DOMContentLoaded', () => {
+            initCharts();
+            fetchDashboardData();
+        });
+
+    </script>
+</body>
+</html>
